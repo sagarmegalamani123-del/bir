@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #2a1240; --plum: #4b1d6b; --pink: #ff5fa2;
+    --gold: #ffc83d; --mint: #4fe3c1; --sky: #6ab8ff; --text: #fff7ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 110%, var(--plum), var(--night) 70%);
+    overflow-x: hidden; min-height: 100vh;
+  }
+  main {
+    position: relative; z-index: 2; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 16px 40px; text-align: center;
+  }
+
+  h1 {
+    font-family: 'Bagel Fat One', 'Trebuchet MS', sans-serif; font-weight: 400;
+    font-size: clamp(2.6rem, 10vw, 5.5rem); line-height: 1.05; letter-spacing: 0.02em;
+  }
+  h1 .ch {
+    display: inline-block; opacity: 0; transform: translateY(-80px) rotate(-12deg);
+    animation: drop 0.7s cubic-bezier(.3,1.6,.5,1) forwards;
+  }
+  h1 .ch:nth-child(3n+1) { color: var(--gold); }
+  h1 .ch:nth-child(3n+2) { color: var(--pink); }
+  h1 .ch:nth-child(3n)   { color: var(--mint); }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+
+  .name {
+    font-family: 'Bagel Fat One', sans-serif;
+    font-size: clamp(2rem, 8vw, 3.6rem); margin-top: 6px;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+
+  /* Countdown */
+  .countdown { margin-top: 20px; }
+  .count-label { font-size: 1.05rem; opacity: .9; }
+  .count { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+  .unit {
+    min-width: 78px; padding: 10px 12px; border-radius: 16px;
+    background: rgba(255,255,255,.1); border: 2px solid var(--gold);
+  }
+  .unit b {
+    display: block; font-family: 'Bagel Fat One', sans-serif; font-weight: 400;
+    font-size: clamp(1.9rem, 8vw, 2.8rem); line-height: 1; color: var(--gold);
+  }
+  .unit span { font-size: .85rem; }
+  .unit b.tick { animation: tick .35s ease-out; }
+  @keyframes tick { 0% { transform: scale(1.25); color: var(--pink); } 100% { transform: scale(1); } }
+  .itstime {
+    display: none; font-family: 'Bagel Fat One', sans-serif;
+    font-size: clamp(1.4rem, 5.5vw, 2.1rem); color: var(--mint);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  .unlocked .count-wrap { display: none; }
+  .unlocked .itstime { display: block; }
+
+  /* Cake */
+  .cake-wrap { margin-top: 18px; width: min(280px, 72vw); }
+  .cake-wrap svg { width: 100%; height: auto; overflow: visible; }
+  .flame {
+    transform-origin: 50% 100%; transform-box: fill-box;
+    animation: flicker 0.4s ease-in-out infinite alternate;
+  }
+  .flame:nth-child(2) { animation-delay: .12s; }
+  .flame:nth-child(3) { animation-delay: .24s; }
+  @keyframes flicker {
+    from { transform: scale(1, 1) rotate(-3deg); }
+    to   { transform: scale(.85, 1.15) rotate(3deg); }
+  }
+  .out .flame { animation: none; opacity: 0; transition: opacity .3s; }
+  .smoke { opacity: 0; }
+  .out .smoke { animation: smoke 1.6s ease-out forwards; }
+  @keyframes smoke {
+    0% { opacity: .8; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+
+  button {
+    margin-top: 20px; font: 700 1.1rem 'Nunito', sans-serif;
+    color: var(--night); background: var(--gold); border: 0; border-radius: 999px;
+    padding: 14px 28px; cursor: pointer; box-shadow: 0 6px 0 #c28f0f;
+    transition: transform .12s, box-shadow .12s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-2px); }
+  button:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 #c28f0f; }
+  button:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
+  button:disabled { background: #8a7a9a; box-shadow: 0 6px 0 #5f5070; cursor: not-allowed; color: #2a1240; }
+  button.ready { animation: wiggle 1.1s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(1.06); } 75% { transform: rotate(4deg) scale(1.06); } }
+
+  .wish {
+    max-width: 480px; margin-top: 20px; padding: 20px 24px; border-radius: 20px;
+    background: rgba(255,255,255,.1); border: 2px dashed var(--pink);
+    font-size: 1.1rem; line-height: 1.6;
+    opacity: 0; transform: scale(.7) rotate(-3deg); pointer-events: none;
+  }
+  .wish.show { animation: pop .8s cubic-bezier(.3,1.6,.5,1) forwards; pointer-events: auto; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+
+  .balloon {
+    position: fixed; bottom: -140px; z-index: 1; width: 54px; height: 68px;
+    border-radius: 50% 50% 48% 48%; animation: rise linear infinite;
+  }
+  .balloon::after {
+    content: ''; position: absolute; left: 50%; top: 100%;
+    width: 1.5px; height: 70px; background: rgba(255,255,255,.5); transform: translateX(-50%);
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-65vh) translateX(26px); }
+    100% { transform: translateY(-130vh) translateX(-10px); }
+  }
+
+  #confetti { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    .balloon { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<main id="app">
+  <h1 id="title" aria-label="Happy Birthday"></h1>
+  <div class="name" id="name"></div>
+
+  <div class="countdown">
+    <div class="count-wrap">
+      <div class="count-label">Her birthday starts in</div>
+      <div class="count" role="timer" aria-live="off">
+        <div class="unit"><b id="hh">00</b><span>hours</span></div>
+        <div class="unit"><b id="mm">00</b><span>minutes</span></div>
+        <div class="unit"><b id="ss">00</b><span>seconds</span></div>
+      </div>
+    </div>
+    <div class="itstime">It's 12:00 AM! Make a wish!</div>
+  </div>
+
+  <div class="cake-wrap" id="cake">
+    <svg viewBox="0 0 300 260" aria-label="Birthday cake with three candles" role="img">
+      <ellipse cx="150" cy="238" rx="135" ry="14" fill="#1b0b2b"/>
+      <rect x="40" y="160" width="220" height="74" rx="14" fill="#ff8fc0"/>
+      <path d="M40 176 q18 22 36 0 t36 0 t36 0 t36 0 t36 0 t40 0 v-16 h-220z" fill="#fff7ee"/>
+      <rect x="82" y="110" width="136" height="56" rx="12" fill="#ffc83d"/>
+      <path d="M82 124 q17 20 34 0 t34 0 t34 0 t36 0 v-14 h-138z" fill="#fff7ee"/>
+      <g stroke-width="4" stroke-linecap="round">
+        <line x1="62" y1="204" x2="70" y2="199" stroke="#4fe3c1"/>
+        <line x1="110" y1="216" x2="118" y2="220" stroke="#6ab8ff"/>
+        <line x1="170" y1="206" x2="178" y2="201" stroke="#ffc83d"/>
+        <line x1="226" y1="214" x2="234" y2="218" stroke="#4fe3c1"/>
+        <line x1="120" y1="148" x2="128" y2="144" stroke="#ff5fa2"/>
+        <line x1="180" y1="150" x2="188" y2="154" stroke="#6ab8ff"/>
+      </g>
+      <rect x="108" y="76" width="10" height="36" rx="3" fill="#6ab8ff"/>
+      <rect x="145" y="70" width="10" height="42" rx="3" fill="#4fe3c1"/>
+      <rect x="182" y="76" width="10" height="36" rx="3" fill="#ff5fa2"/>
+      <path class="flame" d="M113 72 q-9 -14 0 -28 q9 14 0 28z" fill="#ffb02e"/>
+      <path class="flame" d="M150 66 q-9 -14 0 -28 q9 14 0 28z" fill="#ff7a2e"/>
+      <path class="flame" d="M187 72 q-9 -14 0 -28 q9 14 0 28z" fill="#ffb02e"/>
+      <g class="smoke" fill="none" stroke="#fff7ee" stroke-width="3" stroke-linecap="round">
+        <path d="M113 66 q8 -10 0 -20"/><path d="M150 60 q8 -10 0 -20"/><path d="M187 66 q8 -10 0 -20"/>
+      </g>
+    </svg>
+  </div>
+
+  <button id="blow" type="button" disabled>Unlocks at 12:00 AM</button>
+  <p class="wish" id="wish" aria-live="polite"></p>
+</main>
+
+<canvas id="confetti"></canvas>
+
+<script>
+  /* ===== EDIT THESE ===== */
+  const SISTER_NAME = "Sahana N M ";
+  const MESSAGE = "Wishing you a year full of laughter, good food and everything you dream of. Love you lots!";
+  // Birthday midnight (year, month 0-11, day, hour, minute). 11 = December -> 5 Dec 2026, 12:00 AM
+  let TARGET = new Date(2026, 11, 5, 0, 0, 0).getTime();
+  /* ====================== */
+
+  // Testing: open the file with ?demo=10 to unlock after 10 seconds
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo) TARGET = Date.now() + Number(demo) * 1000;
+
+  // Headline letters
+  const title = document.getElementById('title');
+  "Happy Birthday!".split('').forEach((c, i) => {
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.textContent = c === ' ' ? '\u00A0' : c;
+    s.style.animationDelay = (i * 0.07) + 's';
+    s.setAttribute('aria-hidden', 'true');
+    title.appendChild(s);
+  });
+  document.getElementById('name').textContent = SISTER_NAME;
+
+  // Balloons
+  const colors = ['#ff5fa2', '#ffc83d', '#4fe3c1', '#6ab8ff', '#b78cff'];
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = (Math.random() * 94) + 'vw';
+    b.style.background = colors[i % colors.length];
+    b.style.animationDuration = (9 + Math.random() * 8) + 's';
+    b.style.animationDelay = (-Math.random() * 12) + 's';
+    b.style.opacity = '.85';
+    b.style.transform = 'scale(' + (0.7 + Math.random() * 0.6) + ')';
+    document.body.appendChild(b);
+  }
+
+  // Confetti
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let W, H, pieces = [], running = false;
+  function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+  addEventListener('resize', resize); resize();
+  function burst(n) {
+    for (let i = 0; i < n; i++) {
+      pieces.push({
+        x: W / 2, y: H * 0.45,
+        vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        color: colors[(Math.random() * colors.length) | 0]
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    pieces.forEach(p => {
+      p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    });
+    pieces = pieces.filter(p => p.y < H + 20);
+    if (pieces.length) requestAnimationFrame(tick);
+    else { running = false; ctx.clearRect(0, 0, W, H); }
+  }
+
+  // "Happy Birthday to You" - played with the browser's Web Audio (no audio file needed)
+  // [frequency in Hz, length in beats]
+  const SONG = [
+    [392,.75],[392,.25],[440,1],[392,1],[523.25,1],[493.88,2],
+    [392,.75],[392,.25],[440,1],[392,1],[587.33,1],[523.25,2],
+    [392,.75],[392,.25],[783.99,1],[659.25,1],[523.25,1],[493.88,1],[440,1],
+    [698.46,.75],[698.46,.25],[659.25,1],[523.25,1],[587.33,1],[523.25,2]
+  ];
+  let audioCtx = null, playing = false;
+  function playSong() {
+    if (playing) return;
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playing = true;
+    const beat = 0.58;
+    let t = audioCtx.currentTime + 0.1;
+    SONG.forEach(([freq, beats]) => {
+      const dur = beats * beat;
+      [[freq, 'triangle', 0.22], [freq * 2, 'sine', 0.05]].forEach(([f, type, vol]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur);
+      });
+      t += dur;
+    });
+    setTimeout(() => { playing = false; blow.textContent = 'Play song again'; }, (t - audioCtx.currentTime) * 1000);
+  }
+
+  // Countdown
+  const app = document.getElementById('app');
+  const blow = document.getElementById('blow');
+  const cake = document.getElementById('cake');
+  const wish = document.getElementById('wish');
+  const els = { hh: document.getElementById('hh'), mm: document.getElementById('mm'), ss: document.getElementById('ss') };
+  let unlocked = false, blown = false;
+  const pad = n => String(n).padStart(2, '0');
+
+  function setNum(el, val) {
+    if (el.textContent !== val) {
+      el.textContent = val;
+      el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    }
+  }
+  function unlock() {
+    unlocked = true;
+    app.classList.add('unlocked');
+    blow.disabled = false;
+    blow.textContent = 'Blow out the candles';
+    blow.classList.add('ready');
+    burst(120);
+  }
+  function update() {
+    const diff = TARGET - Date.now();
+    if (diff <= 0) { if (!unlocked) unlock(); return; }
+    const s = Math.ceil(diff / 1000);
+    setNum(els.hh, pad(Math.floor(s / 3600)));
+    setNum(els.mm, pad(Math.floor((s % 3600) / 60)));
+    setNum(els.ss, pad(s % 60));
+  }
+  update();
+  setInterval(update, 250);
+
+  // Blow out candles + music
+  blow.addEventListener('click', () => {
+    if (!unlocked) return;
+    blow.classList.remove('ready');
+    if (!blown) {
+      blown = true;
+      cake.classList.add('out');
+      wish.textContent = MESSAGE;
+      wish.classList.add('show');
+    }
+    burst(160);
+    playSong();
+  });
+</script>
+</body>
+</html>
